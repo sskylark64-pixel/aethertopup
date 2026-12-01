@@ -3,200 +3,193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AetherTopUp — Top-Up Game Instan & Terpercaya</title>
+  <title>Admin Panel — AetherTopUp</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-cyan-500 selection:text-slate-950">
+<body class="min-h-screen p-4 sm:p-8 bg-slate-950 text-slate-100">
 
-  <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-indigo-500 flex items-center justify-center font-black text-slate-950 text-lg">
-          A
-        </div>
-        <span class="font-extrabold text-lg tracking-tight text-white">Aether<span class="text-cyan-400">TopUp</span></span>
-      </div>
-      <a href="admin.html" class="text-xs px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">
-        Panel Admin
-      </a>
-    </div>
-  </header>
-
-  <!-- HERO BANNER -->
-  <section class="max-w-6xl mx-auto px-4 pt-8 pb-4">
-    <div class="rounded-3xl p-6 sm:p-10 bg-gradient-to-r from-cyan-950/60 via-slate-900 to-indigo-950/60 border border-white/10">
-      <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-cyan-400/15 text-cyan-300 mb-3">
-        PROSES OTOMATIS 24 JAM
-      </span>
-      <h1 class="text-2xl sm:text-4xl font-extrabold text-white max-w-xl leading-tight">
-        Top-Up Diamond & Voucher Game Favoritmu dalam Hitungan Detik
-      </h1>
-      <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-lg">
-        Pilih game, masukkan User ID, selesaikan pembayaran QRIS atau E-Wallet, dan item langsung masuk ke akunmu.
-      </p>
-    </div>
-  </section>
-
-  <!-- KONTEN UTAMA -->
-  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-    <!-- KOLOM KIRI -->
-    <div class="lg:col-span-2 space-y-6">
-
-      <!-- STEP 1: PILIH GAME -->
-      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
-        <div class="flex items-center gap-3">
-          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">1</span>
-          <h2 class="font-bold text-base text-white">Pilih Game</h2>
-        </div>
-        <div id="game-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <p class="col-span-full text-xs text-slate-400">Memuat daftar game...</p>
-        </div>
-      </section>
-
-      <!-- STEP 2: DATA AKUN -->
-      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
-        <div class="flex items-center gap-3">
-          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">2</span>
-          <h2 class="font-bold text-base text-white">Masukkan Data Akun</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1.5">User ID / UID</label>
-            <input id="target-uid" type="text" placeholder="Contoh: 123456789"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
-          </div>
-          <div id="server-input-wrapper">
-            <label class="block text-xs text-slate-400 mb-1.5">Server / Zone ID</label>
-            <input id="target-server" type="text" placeholder="Contoh: Asia / 2021"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-3">
-          <p id="uid-status" class="text-xs text-slate-500">Pastikan User ID sudah benar sebelum membeli.</p>
-          <button type="button" onclick="verifyUid()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-cyan-300 transition shrink-0">
-            Cek ID
-          </button>
-        </div>
-      </section>
-
-      <!-- STEP 3: PILIH NOMINAL -->
-      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
-        <div class="flex items-center gap-3">
-          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">3</span>
-          <h2 class="font-bold text-base text-white">Pilih Nominal Top-Up</h2>
-        </div>
-        <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <p class="col-span-full text-xs text-slate-400">Pilih game terlebih dahulu.</p>
-        </div>
-      </section>
-
-      <!-- STEP 4: METODE PEMBAYARAN -->
-      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
-        <div class="flex items-center gap-3">
-          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">4</span>
-          <h2 class="font-bold text-base text-white">Pilih Pembayaran</h2>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div onclick="selectPayment('QRIS', this)" class="pay-card cursor-pointer rounded-xl p-3.5 bg-slate-950/80 border border-cyan-400 bg-cyan-950/40 transition">
-            <div class="font-bold text-xs text-white">QRIS All Payment</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Instan • Bebas Biaya</div>
-          </div>
-          <div onclick="selectPayment('DANA', this)" class="pay-card cursor-pointer rounded-xl p-3.5 bg-slate-950/80 border border-white/10 hover:border-cyan-400/50 transition">
-            <div class="font-bold text-xs text-white">DANA</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">E-Wallet Otomatis</div>
-          </div>
-          <div onclick="selectPayment('GOPAY', this)" class="pay-card cursor-pointer rounded-xl p-3.5 bg-slate-950/80 border border-white/10 hover:border-cyan-400/50 transition">
-            <div class="font-bold text-xs text-white">GoPay</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">E-Wallet Otomatis</div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- KOLOM KANAN: RINGKASAN PESANAN -->
-    <div class="lg:col-span-1">
-      <div class="sticky top-24 rounded-2xl p-5 bg-slate-900/80 border border-white/10 space-y-4">
-        <h3 class="font-bold text-base text-white border-b border-white/10 pb-3">Ringkasan Pesanan</h3>
-
-        <div class="space-y-2.5 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Game</span>
-            <span id="summary-game" class="font-semibold text-white">-</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Item</span>
-            <span id="summary-item" class="font-semibold text-white">-</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Pembayaran</span>
-            <span id="summary-payment" class="font-semibold text-cyan-400">QRIS</span>
-          </div>
-        </div>
-
-        <div class="pt-2">
-          <label class="block text-xs text-slate-400 mb-1.5">No. WhatsApp / Email (Opsional)</label>
-          <input id="buyer-contact" type="text" placeholder="0812xxxx untuk bukti transaksi"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white focus:border-cyan-400 focus:outline-none" />
-        </div>
-
-        <div class="border-t border-white/10 pt-3 flex items-center justify-between">
-          <span class="text-xs text-slate-400">Total Bayar</span>
-          <span id="summary-total" class="text-lg font-extrabold text-cyan-400">Rp 0</span>
-        </div>
-
-        <button id="checkout-btn" onclick="submitOrder()"
-          class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-cyan-500/20">
-          Beli Sekarang
-        </button>
-      </div>
-    </div>
-  </main>
-
-  <!-- MODAL INVOICE PEMBAYARAN -->
-  <div id="invoice-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="max-w-md w-full rounded-2xl p-6 bg-slate-900 border border-white/15 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="font-bold text-base text-white">Detail Tagihan</h3>
-        <span id="inv-status" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400">PENDING</span>
-      </div>
-
-      <div class="space-y-2 text-xs">
-        <div class="flex justify-between">
-          <span class="text-slate-400">No. Invoice</span>
-          <span id="inv-number" class="font-mono font-bold text-cyan-400">-</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-slate-400">Target Akun</span>
-          <span id="inv-target" class="font-semibold text-white">-</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-slate-400">Total Pembayaran</span>
-          <span id="inv-amount" class="font-bold text-sm text-white">-</span>
-        </div>
-      </div>
-
-      <div class="rounded-xl p-4 bg-slate-950 border border-white/10 text-center space-y-2">
-        <p class="text-xs text-slate-400">Scan QRIS atau selesaikan pembayaran sesuai nominal di atas.</p>
-        <div class="w-36 h-36 mx-auto rounded-xl bg-white p-2 flex items-center justify-center text-slate-950 font-mono text-[10px] font-bold">
-          [ QRIS AETHERTOPUP ]
-        </div>
-      </div>
-
-      <div class="space-y-2 pt-1">
-        <button id="simulate-pay-btn" onclick="simulatePayment()"
-          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
-          Simulasi Bayar Lunas
-        </button>
-        <button onclick="closeInvoiceModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">
-          Tutup Jendela
-        </button>
-      </div>
-    </div>
+  <!-- LOGIN BOX -->
+  <div id="login-box" class="max-w-sm mx-auto mt-20 glass-panel rounded-2xl p-6 space-y-4 border border-white/10 bg-slate-900/70">
+    <h1 class="text-xl font-bold text-white">Login Admin AetherTopUp</h1>
+    <p class="text-xs text-slate-400">Masukkan Admin Secret Key untuk mengelola toko</p>
+    <input id="admin-key-input" type="password" placeholder="Masukkan kunci admin..."
+      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white focus:border-cyan-400 focus:outline-none" />
+    <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400 transition">
+      Masuk Dashboard
+    </button>
   </div>
 
-  <script src="app.js"></script>
+  <!-- DASHBOARD UTAMA -->
+  <div id="admin-dashboard" class="hidden max-w-6xl mx-auto space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div>
+        <h1 class="text-2xl font-extrabold text-white">Dashboard Pengelola</h1>
+        <p class="text-xs text-slate-400">Pantau transaksi masuk & atur margin harga jual</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="index.html" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold transition">
+          Lihat Toko
+        </a>
+        <button id="refresh-btn" onclick="loadDashboard(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+          Refresh Data
+        </button>
+        <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-400 text-xs font-semibold">
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- TABEL TRANSAKSI TERBARU -->
+    <section class="glass-panel rounded-2xl p-5 space-y-4 overflow-x-auto border border-white/10 bg-slate-900/70">
+      <h2 class="font-bold text-base text-cyan-400">50 Transaksi Terbaru</h2>
+      <table class="w-full text-left text-xs border-collapse min-w-[650px]">
+        <thead>
+          <tr class="border-b border-white/10 text-slate-400">
+            <th class="py-2.5">Invoice</th>
+            <th class="py-2.5">Game & Item</th>
+            <th class="py-2.5">UID / Server</th>
+            <th class="py-2.5">Total</th>
+            <th class="py-2.5">Status</th>
+          </tr>
+        </thead>
+        <tbody id="trx-table-body" class="divide-y divide-white/5"></tbody>
+      </table>
+    </section>
+
+    <!-- PENGATURAN HARGA PRODUK -->
+    <section class="glass-panel rounded-2xl p-5 space-y-4 overflow-x-auto border border-white/10 bg-slate-900/70">
+      <h2 class="font-bold text-base text-amber-400">Atur Harga Jual & Margin Keuntungan</h2>
+      <table class="w-full text-left text-xs border-collapse min-w-[650px]">
+        <thead>
+          <tr class="border-b border-white/10 text-slate-400">
+            <th class="py-2.5">Game</th>
+            <th class="py-2.5">Nama Paket</th>
+            <th class="py-2.5">Harga Modal</th>
+            <th class="py-2.5">Harga Jual (Rp)</th>
+            <th class="py-2.5">Profit</th>
+            <th class="py-2.5">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="product-table-body" class="divide-y divide-white/5"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = 'https://aethertopup.vercel.app/api';
+    let adminKey = localStorage.getItem('aether_admin_key') || '';
+
+    if (adminKey) loadDashboard();
+
+    async function loginAdmin() {
+      adminKey = document.getElementById('admin-key-input').value.trim();
+      if (!adminKey) return;
+      const ok = await loadDashboard();
+      if (ok) localStorage.setItem('aether_admin_key', adminKey);
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem('aether_admin_key');
+      location.reload();
+    }
+
+    async function loadDashboard(isManual = false) {
+      const btn = document.getElementById('refresh-btn');
+      if (isManual && btn) {
+        btn.disabled = true;
+        btn.textContent = 'Memuat...';
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/admin/dashboard`, {
+          headers: { 'x-admin-key': adminKey }
+        });
+        if (!res.ok) {
+          alert('Kunci admin salah atau backend belum aktif.');
+          return false;
+        }
+        const data = await res.json();
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+
+        renderTransactions(data.transactions);
+        renderProducts(data.products);
+
+        if (isManual && btn) {
+          btn.textContent = 'Data Terbarui!';
+          setTimeout(() => {
+            btn.textContent = 'Refresh Data';
+            btn.disabled = false;
+          }, 1200);
+        }
+        return true;
+      } catch {
+        alert('Gagal terhubung ke server backend.');
+        if (btn) {
+          btn.textContent = 'Refresh Data';
+          btn.disabled = false;
+        }
+        return false;
+      }
+    }
+
+    function renderTransactions(list) {
+      const tbody = document.getElementById('trx-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-500">Belum ada transaksi di database.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(t => `
+        <tr>
+          <td class="py-3 font-mono text-cyan-400">${t.invoiceNumber}</td>
+          <td class="py-3">${t.product.game.name} — ${t.product.name}</td>
+          <td class="py-3">${t.targetUid} (${t.targetServer})</td>
+          <td class="py-3 font-bold">Rp ${t.totalAmount.toLocaleString('id-ID')}</td>
+          <td class="py-3"><span class="px-2 py-0.5 rounded-full bg-white/10 font-bold">${t.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderProducts(list) {
+      const tbody = document.getElementById('product-table-body');
+      tbody.innerHTML = list.map(p => {
+        const profit = p.sellingPrice - p.basePrice;
+        return `
+          <tr>
+            <td class="py-3 font-semibold">${p.game.name}</td>
+            <td class="py-3">${p.name}</td>
+            <td class="py-3 text-slate-400">Rp ${p.basePrice.toLocaleString('id-ID')}</td>
+            <td class="py-3">
+              <input id="price-${p.id}" type="number" value="${p.sellingPrice}"
+                class="w-28 px-2.5 py-1 rounded-lg bg-slate-950 border border-white/15 text-white" />
+            </td>
+            <td class="py-3 text-emerald-400 font-bold">+Rp ${profit.toLocaleString('id-ID')}</td>
+            <td class="py-3">
+              <button onclick="savePrice('${p.id}')" class="px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400">
+                Simpan
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function savePrice(id) {
+      const newPrice = document.getElementById(`price-${id}`).value;
+      const res = await fetch(`${API_URL}/admin/products/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey
+        },
+        body: JSON.stringify({ sellingPrice: Number(newPrice) })
+      });
+      if (res.ok) {
+        alert('Harga berhasil diperbarui!');
+        loadDashboard();
+      }
+    }
+  </script>
 </body>
 </html>

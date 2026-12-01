@@ -185,9 +185,15 @@
         </div>
       </div>
 
-      <button onclick="closeInvoiceModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">
-        Tutup Jendela
-      </button>
+      <div class="space-y-2 pt-1">
+        <button id="simulate-pay-btn" onclick="simulatePayment()"
+          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+          Simulasi Bayar Lunas
+        </button>
+        <button onclick="closeInvoiceModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">
+          Tutup Jendela
+        </button>
+      </div>
     </div>
   </div>
 
