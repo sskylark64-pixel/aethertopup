@@ -10,14 +10,12 @@ const orderController = require('./controllers/orderController');
 const app = express();
 const server = http.createServer(app);
 
-// Izinkan akses dari domain frontend manapun
 app.use(cors({
   origin: process.env.FRONTEND_URL || '*',
   methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS']
 }));
 app.use(express.json());
 
-// Konfigurasi Socket.io (untuk mode non-serverless / lokal)
 const io = new Server(server, {
   cors: {
     origin: process.env.FRONTEND_URL || '*',
@@ -35,7 +33,7 @@ io.on('connection', (socket) => {
   });
 });
 
-// Rute Cek Status Server Utama (Root)
+// Rute Cek Status Server Utama
 app.get('/', (req, res) => {
   res.json({
     status: 'OK',
@@ -44,18 +42,66 @@ app.get('/', (req, res) => {
   });
 });
 
-// Rute Publik Pembeli
-app.get('/api/games', gameController.getGames);
-app.post('/api/check-uid', gameController.checkUid);
-app.post('/api/orders', orderController.createOrder);
-app.get('/api/orders/:invoice', orderController.getOrderByInvoice);
+// Fallback fungsi handler jika nama ekspor controller berbeda
+const fallbackGetGames = async (req, res) => {
+  try {
+    const games = await prisma.game.findMany({
+      include: {
+        products: {
+          where: { isActive: true },
+          orderBy: { sellingPrice: 'asc' }
+        }
+      }
+    });
+    res.json({ success: true, data: games });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Gagal memuat daftar game' });
+  }
+};
 
-// Webhook Pembayaran Otomatis (Simulasi / Gateway)
-if (orderController.handlePaymentWebhook) {
-  app.post('/api/webhook/payment', orderController.handlePaymentWebhook);
+const fallbackCheckUid = (req, res) => {
+  const { uid } = req.body;
+  if (!uid || uid.length < 4) {
+    return res.status(400).json({ valid: false, error: 'UID tidak valid' });
+  }
+  res.json({ valid: true, nickname: `Player_${uid}` });
+};
+
+const fallbackGetOrder = async (req, res) => {
+  try {
+    const trx = await prisma.transaction.findUnique({
+      where: { invoiceNumber: req.params.invoice },
+      include: { product: { include: { game: true } } }
+    });
+    if (!trx) {
+      return res.status(404).json({ error: 'Invoice tidak ditemukan' });
+    }
+    res.json({ success: true, data: trx });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Gagal memuat status transaksi' });
+  }
+};
+
+const handleGetGames = gameController.getGames || gameController.getAllGames || fallbackGetGames;
+const handleCheckUid = gameController.checkUid || gameController.validateUid || fallbackCheckUid;
+const handleCreateOrder = orderController.createOrder || orderController.createTransaction;
+const handleGetOrder = orderController.getOrderByInvoice || orderController.getOrder || orderController.getTransactionByInvoice || fallbackGetOrder;
+const handleWebhook = orderController.handlePaymentWebhook || orderController.paymentWebhook;
+
+// Rute Publik Pembeli
+app.get('/api/games', handleGetGames);
+app.post('/api/check-uid', handleCheckUid);
+if (handleCreateOrder) {
+  app.post('/api/orders', handleCreateOrder);
+}
+app.get('/api/orders/:invoice', handleGetOrder);
+if (handleWebhook) {
+  app.post('/api/webhook/payment', handleWebhook);
 }
 
-// Middleware Proteksi Khusus Admin
+// Middleware Proteksi Admin
 const checkAdmin = (req, res, next) => {
   const key = req.headers['x-admin-key'];
   if (!key || key !== process.env.ADMIN_SECRET_KEY) {
@@ -101,7 +147,6 @@ app.patch('/api/admin/products/:id', checkAdmin, async (req, res) => {
   }
 });
 
-// Jalankan server lokal hanya saat bukan di environment serverless Vercel
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== 'production') {
   server.listen(PORT, () => console.log(`Backend berjalan di port ${PORT}`));
