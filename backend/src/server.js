@@ -5,7 +5,6 @@ const cors = require('cors');
 const { Server } = require('socket.io');
 const prisma = require('./config/db');
 const gameController = require('./controllers/gameController');
-const orderController = require('./controllers/orderController');
 
 const app = express();
 const server = http.createServer(app);
@@ -25,14 +24,6 @@ const io = new Server(server, {
 
 app.set('io', io);
 
-io.on('connection', (socket) => {
-  socket.on('join_invoice', (invoiceNumber) => {
-    if (invoiceNumber) {
-      socket.join(invoiceNumber);
-    }
-  });
-});
-
 // Rute Cek Status Server Utama
 app.get('/', (req, res) => {
   res.json({
@@ -42,7 +33,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// Fallback fungsi handler jika nama ekspor controller berbeda
+// 1. Ambil Daftar Game & Produk
 const fallbackGetGames = async (req, res) => {
   try {
     const games = await prisma.game.findMany({
@@ -60,15 +51,60 @@ const fallbackGetGames = async (req, res) => {
   }
 };
 
+// 2. Cek Validasi UID Pemain
 const fallbackCheckUid = (req, res) => {
   const { uid } = req.body;
   if (!uid || uid.length < 4) {
-    return res.status(400).json({ valid: false, error: 'UID tidak valid' });
+    return res.status(400).json({ valid: false, error: 'UID minimal 4 karakter' });
   }
   res.json({ valid: true, nickname: `Player_${uid}` });
 };
 
-const fallbackGetOrder = async (req, res) => {
+// 3. Buat Pesanan & Simpan ke Database Neon
+const createOrderHandler = async (req, res) => {
+  try {
+    const { productId, targetUid, targetServer, paymentMethod, buyerContact } = req.body;
+
+    if (!productId || !targetUid) {
+      return res.status(400).json({ error: 'Produk dan User ID wajib diisi' });
+    }
+
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      include: { game: true }
+    });
+
+    if (!product) {
+      return res.status(404).json({ error: 'Produk tidak ditemukan' });
+    }
+
+    const invoiceNumber = `INV-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+
+    const transaction = await prisma.transaction.create({
+      data: {
+        invoiceNumber,
+        productId: product.id,
+        targetUid: String(targetUid),
+        targetServer: targetServer ? String(targetServer) : '-',
+        paymentMethod: paymentMethod || 'QRIS',
+        buyerContact: buyerContact || null,
+        totalAmount: product.sellingPrice,
+        status: 'PENDING'
+      },
+      include: {
+        product: { include: { game: true } }
+      }
+    });
+
+    res.status(201).json({ success: true, data: transaction });
+  } catch (err) {
+    console.error('Error createOrder:', err);
+    res.status(500).json({ error: `Gagal membuat transaksi: ${err.message}` });
+  }
+};
+
+// 4. Cek Status Transaksi berdasarkan Nomor Invoice
+const getOrderHandler = async (req, res) => {
   try {
     const trx = await prisma.transaction.findUnique({
       where: { invoiceNumber: req.params.invoice },
@@ -84,22 +120,28 @@ const fallbackGetOrder = async (req, res) => {
   }
 };
 
+// 5. Simulasi Konfirmasi Pembayaran (Ubah PENDING -> SUCCESS)
+const simulatePayHandler = async (req, res) => {
+  try {
+    const updated = await prisma.transaction.update({
+      where: { invoiceNumber: req.params.invoice },
+      data: { status: 'SUCCESS' }
+    });
+    res.json({ success: true, data: updated });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Gagal memproses pembayaran' });
+  }
+};
+
 const handleGetGames = gameController.getGames || gameController.getAllGames || fallbackGetGames;
 const handleCheckUid = gameController.checkUid || gameController.validateUid || fallbackCheckUid;
-const handleCreateOrder = orderController.createOrder || orderController.createTransaction;
-const handleGetOrder = orderController.getOrderByInvoice || orderController.getOrder || orderController.getTransactionByInvoice || fallbackGetOrder;
-const handleWebhook = orderController.handlePaymentWebhook || orderController.paymentWebhook;
 
-// Rute Publik Pembeli
 app.get('/api/games', handleGetGames);
 app.post('/api/check-uid', handleCheckUid);
-if (handleCreateOrder) {
-  app.post('/api/orders', handleCreateOrder);
-}
-app.get('/api/orders/:invoice', handleGetOrder);
-if (handleWebhook) {
-  app.post('/api/webhook/payment', handleWebhook);
-}
+app.post('/api/orders', createOrderHandler);
+app.get('/api/orders/:invoice', getOrderHandler);
+app.post('/api/orders/:invoice/pay', simulatePayHandler);
 
 // Middleware Proteksi Admin
 const checkAdmin = (req, res, next) => {
