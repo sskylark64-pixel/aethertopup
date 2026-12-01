@@ -37,6 +37,7 @@ app.get('/', (req, res) => {
 const fallbackGetGames = async (req, res) => {
   try {
     const games = await prisma.game.findMany({
+      where: { isActive: true },
       include: {
         products: {
           where: { isActive: true },
@@ -60,10 +61,10 @@ const fallbackCheckUid = (req, res) => {
   res.json({ valid: true, nickname: `Player_${uid}` });
 };
 
-// 3. Buat Pesanan & Simpan ke Database Neon
+// 3. Buat Pesanan & Simpan ke Database Neon (Sesuai Model Transaction di schema.prisma)
 const createOrderHandler = async (req, res) => {
   try {
-    const { productId, targetUid, targetServer, paymentMethod, buyerContact } = req.body;
+    const { productId, targetUid, targetServer, targetNickname, paymentMethod } = req.body;
 
     if (!productId || !targetUid) {
       return res.status(400).json({ error: 'Produk dan User ID wajib diisi' });
@@ -78,6 +79,9 @@ const createOrderHandler = async (req, res) => {
       return res.status(404).json({ error: 'Produk tidak ditemukan' });
     }
 
+    const amount = product.sellingPrice;
+    const fee = paymentMethod === 'QRIS' ? 0 : 1000;
+    const totalAmount = amount + fee;
     const invoiceNumber = `INV-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
 
     const transaction = await prisma.transaction.create({
@@ -85,10 +89,13 @@ const createOrderHandler = async (req, res) => {
         invoiceNumber,
         productId: product.id,
         targetUid: String(targetUid),
-        targetServer: targetServer ? String(targetServer) : '-',
+        targetServer: targetServer ? String(targetServer) : 'Asia',
+        targetNickname: targetNickname || `Player_${targetUid}`,
+        amount,
+        fee,
+        totalAmount,
         paymentMethod: paymentMethod || 'QRIS',
-        buyerContact: buyerContact || null,
-        totalAmount: product.sellingPrice,
+        qrString: `00020101021226620014ID.CO.QRIS.WWW0215AETHERTOPUP0001520458165303360540${totalAmount}5802ID5911AETHERTOPUP6007JAKARTA6304`,
         status: 'PENDING'
       },
       include: {
@@ -120,12 +127,15 @@ const getOrderHandler = async (req, res) => {
   }
 };
 
-// 5. Simulasi Konfirmasi Pembayaran (Ubah PENDING -> SUCCESS)
+// 5. Simulasi Konfirmasi Pembayaran (PENDING -> SUCCESS)
 const simulatePayHandler = async (req, res) => {
   try {
     const updated = await prisma.transaction.update({
       where: { invoiceNumber: req.params.invoice },
-      data: { status: 'SUCCESS' }
+      data: {
+        status: 'SUCCESS',
+        providerRef: `DIGI-${Date.now()}`
+      }
     });
     res.json({ success: true, data: updated });
   } catch (err) {
