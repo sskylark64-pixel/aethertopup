@@ -1,5 +1,4 @@
 const API_BASE_URL = 'https://aethertopup.vercel.app/api';
-const socket = typeof io !== 'undefined' ? io('https://aethertopup.vercel.app') : null;
 
 let gamesData = [];
 let selectedGame = null;
@@ -39,7 +38,6 @@ async function fetchGames() {
       </div>
     `).join('');
 
-    // Otomatis pilih game pertama
     selectGame(gamesData[0].id);
   } catch (err) {
     console.error(err);
@@ -61,7 +59,6 @@ function selectGame(gameId) {
     activeCard.classList.add('border-cyan-400', 'bg-cyan-950/30', 'ring-2', 'ring-cyan-400/30');
   }
 
-  // Atur input server sesuai kebutuhan game
   const serverWrapper = document.getElementById('server-input-wrapper');
   const serverInput = document.getElementById('target-server');
   if (selectedGame && selectedGame.requiresServer) {
@@ -72,7 +69,6 @@ function selectGame(gameId) {
     serverInput.value = '';
   }
 
-  // Render daftar nominal
   const productGrid = document.getElementById('product-grid');
   const products = (selectedGame?.products || []).filter(p => p.isActive !== false);
 
@@ -215,10 +211,6 @@ async function submitOrder() {
     const trx = data.data || data.transaction || data;
     activeInvoice = trx.invoiceNumber;
     showInvoiceModal(trx);
-
-    if (socket) {
-      socket.emit('join_invoice', activeInvoice);
-    }
     startStatusPolling(activeInvoice);
   } catch (err) {
     console.error(err);
@@ -246,13 +238,49 @@ function closeInvoiceModal() {
 
 function updateInvoiceStatusBadge(status) {
   const badge = document.getElementById('inv-status');
+  const payBtn = document.getElementById('simulate-pay-btn');
   badge.textContent = status;
+
   if (status === 'SUCCESS') {
     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400';
+    if (payBtn) payBtn.classList.add('hidden');
   } else if (status === 'FAILED') {
     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400';
+    if (payBtn) payBtn.classList.add('hidden');
   } else {
     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400';
+    if (payBtn) {
+      payBtn.classList.remove('hidden');
+      payBtn.disabled = false;
+      payBtn.textContent = 'Simulasi Bayar Lunas';
+    }
+  }
+}
+
+async function simulatePayment() {
+  if (!activeInvoice) return;
+  const payBtn = document.getElementById('simulate-pay-btn');
+  payBtn.disabled = true;
+  payBtn.textContent = 'Memverifikasi Pembayaran...';
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/orders/${activeInvoice}/pay`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    const json = await res.json();
+    if (res.ok && json.data) {
+      updateInvoiceStatusBadge(json.data.status);
+      if (statusPollInterval) clearInterval(statusPollInterval);
+    } else {
+      alert(json.error || 'Gagal memproses simulasi pembayaran.');
+      payBtn.disabled = false;
+      payBtn.textContent = 'Simulasi Bayar Lunas';
+    }
+  } catch {
+    alert('Terjadi kesalahan koneksi saat simulasi pembayaran.');
+    payBtn.disabled = false;
+    payBtn.textContent = 'Simulasi Bayar Lunas';
   }
 }
 
