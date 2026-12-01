@@ -1,53 +1,61 @@
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
-const { Server } = require('socket.io');
 const cors = require('cors');
-const rateLimit = require('express-rate-limit');
-const orderController = require('./controllers/orderController');
+const { Server } = require('socket.io');
+const prisma = require('./config/db');
 const gameController = require('./controllers/gameController');
+const orderController = require('./controllers/orderController');
 
 const app = express();
 const server = http.createServer(app);
 
-const io = new Server(server, {
-  cors: { origin: process.env.FRONTEND_URL || '*' }
-});
-
-// Simpan instance io agar bisa diakses dari controller/webhook
-app.set('io', io);
-
-app.use(cors());
+// Izinkan akses dari domain frontend manapun
+app.use(cors({
+  origin: process.env.FRONTEND_URL || '*',
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS']
+}));
 app.use(express.json());
 
-// Rate limiter untuk mencegah spam transaksi & cek UID
-const apiLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 menit
-  max: 60,
-  message: { error: 'Terlalu banyak permintaan, coba lagi sebentar.' }
+// Konfigurasi Socket.io (untuk mode non-serverless / lokal)
+const io = new Server(server, {
+  cors: {
+    origin: process.env.FRONTEND_URL || '*',
+    methods: ['GET', 'POST']
+  }
 });
-app.use('/api/', apiLimiter);
 
-// Koneksi WebSocket per Invoice
+app.set('io', io);
+
 io.on('connection', (socket) => {
   socket.on('join_invoice', (invoiceNumber) => {
-    socket.join(invoiceNumber);
+    if (invoiceNumber) {
+      socket.join(invoiceNumber);
+    }
   });
 });
 
-// Routes
-app.get('/api/games', gameController.getAllGames);
-app.post('/api/check-uid', gameController.checkPlayerUid);
+// Rute Cek Status Server Utama (Root)
+app.get('/', (req, res) => {
+  res.json({
+    status: 'OK',
+    service: 'AetherTopUp Backend API',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Rute Publik Pembeli
+app.get('/api/games', gameController.getGames);
+app.post('/api/check-uid', gameController.checkUid);
 app.post('/api/orders', orderController.createOrder);
-app.get('/api/orders/:invoiceNumber', orderController.getOrderByInvoice);
+app.get('/api/orders/:invoice', orderController.getOrderByInvoice);
 
-// Webhook dari Payment Gateway & Provider Top-Up
-app.post('/api/webhooks/payment', orderController.handlePaymentWebhook);
-app.post('/api/webhooks/provider', orderController.handleProviderWebhook);
+// Webhook Pembayaran Otomatis (Simulasi / Gateway)
+if (orderController.handlePaymentWebhook) {
+  app.post('/api/webhook/payment', orderController.handlePaymentWebhook);
+}
 
-const prisma = require('./config/db');
-
-// Middleware proteksi khusus Admin
+// Middleware Proteksi Khusus Admin
 const checkAdmin = (req, res, next) => {
   const key = req.headers['x-admin-key'];
   if (!key || key !== process.env.ADMIN_SECRET_KEY) {
@@ -56,7 +64,7 @@ const checkAdmin = (req, res, next) => {
   next();
 };
 
-// Ambil semua transaksi & produk untuk Dashboard Admin
+// Rute Dashboard Admin
 app.get('/api/admin/dashboard', checkAdmin, async (req, res) => {
   try {
     const transactions = await prisma.transaction.findMany({
@@ -70,11 +78,12 @@ app.get('/api/admin/dashboard', checkAdmin, async (req, res) => {
     });
     res.json({ success: true, transactions, products });
   } catch (err) {
+    console.error('Error dashboard admin:', err);
     res.status(500).json({ error: 'Gagal memuat data admin' });
   }
 });
 
-// Update harga jual produk dari Dashboard Admin
+// Update Harga Jual Produk dari Dashboard Admin
 app.patch('/api/admin/products/:id', checkAdmin, async (req, res) => {
   try {
     const { sellingPrice, isActive } = req.body;
@@ -87,13 +96,15 @@ app.patch('/api/admin/products/:id', checkAdmin, async (req, res) => {
     });
     res.json({ success: true, data: updated });
   } catch (err) {
+    console.error('Error update produk:', err);
     res.status(500).json({ error: 'Gagal memperbarui produk' });
   }
 });
 
+// Jalankan server lokal hanya saat bukan di environment serverless Vercel
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== 'production') {
   server.listen(PORT, () => console.log(`Backend berjalan di port ${PORT}`));
 }
-module.exports = app;
+
 module.exports = app;
