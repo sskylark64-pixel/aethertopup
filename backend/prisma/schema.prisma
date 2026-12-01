@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id          String    @id // "hsr", "zzz", "wuwa", "genshin"
+  name        String
+  code        String    // Kode game di provider (misal: "HSR", "GENSHIN")
+  servers     String[]  // ["Asia", "America", "Europe", "TW, HK, MO"]
+  isActive    Boolean   @default(true)
+  products    Product[]
+}
+
+model Product {
+  id           String        @id @default(uuid())
+  gameId       String
+  game         Game          @relation(fields: [gameId], references: [id])
+  skuCode      String        @unique // Kode SKU dari Digiflazz/Apigames
+  name         String        // Contoh: "300 + 30 Oneiric Shard"
+  category     String        // "membership" | "topup"
+  basePrice    Int           // Harga modal dari provider
+  sellingPrice Int           // Harga jual ke pembeli
+  isActive     Boolean       @default(true)
+  orders       Transaction[]
+}
+
+model Transaction {
+  id              String   @id @default(uuid())
+  invoiceNumber   String   @unique // Contoh: "INV-20261201-8841"
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id])
+  targetUid       String
+  targetServer    String
+  targetNickname  String?
+  amount          Int
+  fee             Int
+  totalAmount     Int
+  paymentMethod   String   // "QRIS", "BCA_VA", "DANA"
+  paymentRef      String?  // ID referensi dari Payment Gateway
+  qrString        String?  // Payload QRIS atau nomor VA
+  providerRef     String?  // ID referensi dari Digiflazz/Apigames
+  status          String   @default("PENDING") // PENDING -> PAID -> PROCESSING -> SUCCESS / FAILED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
