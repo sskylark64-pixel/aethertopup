@@ -3,152 +3,193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AetherTopUp — Top-Up Game Instan 24/7</title>
+  <title>AetherTopUp — Top-Up Game Instan & Terpercaya</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://URL-VERCEL-KAMU.vercel.app/socket.io/socket.io.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100">
+<body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-cyan-500 selection:text-slate-950">
 
   <!-- NAVBAR -->
-  <nav class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-black text-slate-950 text-lg">A</div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-indigo-500 flex items-center justify-center font-black text-slate-950 text-lg">
+          A
+        </div>
         <span class="font-extrabold text-lg tracking-tight text-white">Aether<span class="text-cyan-400">TopUp</span></span>
-        <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">24/7 OTOMATIS</span>
       </div>
-      <a href="#lacak-section" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold transition">
-        Lacak Pesanan
+      <a href="admin.html" class="text-xs px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">
+        Panel Admin
       </a>
     </div>
-  </nav>
+  </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+  <!-- HERO BANNER -->
+  <section class="max-w-6xl mx-auto px-4 pt-8 pb-4">
+    <div class="rounded-3xl p-6 sm:p-10 bg-gradient-to-r from-cyan-950/60 via-slate-900 to-indigo-950/60 border border-white/10">
+      <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-cyan-400/15 text-cyan-300 mb-3">
+        PROSES OTOMATIS 24 JAM
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white max-w-xl leading-tight">
+        Top-Up Diamond & Voucher Game Favoritmu dalam Hitungan Detik
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-lg">
+        Pilih game, masukkan User ID, selesaikan pembayaran QRIS atau E-Wallet, dan item langsung masuk ke akunmu.
+      </p>
+    </div>
+  </section>
 
-    <!-- STEP 1: PILIH GAME -->
-    <section class="space-y-4">
-      <div class="flex items-center gap-2.5">
-        <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-sm flex items-center justify-center">1</span>
-        <h2 class="text-lg font-bold text-white">Pilih Game</h2>
-      </div>
-      <div id="game-list" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div class="col-span-full text-center py-8 text-slate-400 text-sm">Memuat katalog game dari server...</div>
-      </div>
-    </section>
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- KOLOM KIRI: FORM DATA AKUN & NOMINAL -->
-      <div class="lg:col-span-2 space-y-6">
+    <!-- KOLOM KIRI -->
+    <div class="lg:col-span-2 space-y-6">
 
-        <!-- STEP 2: DATA AKUN -->
-        <section class="rounded-2xl p-5 border border-white/10 bg-slate-900/60 space-y-4">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-sm flex items-center justify-center">2</span>
-            <h2 class="text-base font-bold text-white">Masukkan Data Akun</h2>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1.5">User ID (UID)</label>
-              <input id="uid-input" type="text" placeholder="Contoh: 801234567"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1.5">Server</label>
-              <select id="server-select"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none">
-              </select>
-            </div>
-          </div>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <button id="check-uid-btn" onclick="checkUid()"
-              class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-cyan-400 transition w-fit">
-              Cek Nickname Akun
-            </button>
-            <div id="nickname-badge" class="hidden text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg"></div>
-          </div>
-        </section>
+      <!-- STEP 1: PILIH GAME -->
+      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">1</span>
+          <h2 class="font-bold text-base text-white">Pilih Game</h2>
+        </div>
+        <div id="game-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <p class="col-span-full text-xs text-slate-400">Memuat daftar game...</p>
+        </div>
+      </section>
 
-        <!-- STEP 3: PILIH NOMINAL -->
-        <section class="rounded-2xl p-5 border border-white/10 bg-slate-900/60 space-y-4">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-sm flex items-center justify-center">3</span>
-            <h2 class="text-base font-bold text-white">Pilih Nominal Top-Up</h2>
+      <!-- STEP 2: DATA AKUN -->
+      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">2</span>
+          <h2 class="font-bold text-base text-white">Masukkan Data Akun</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5">User ID / UID</label>
+            <input id="target-uid" type="text" placeholder="Contoh: 123456789"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
           </div>
-          <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </section>
-
-        <!-- STEP 4: METODE PEMBAYARAN -->
-        <section class="rounded-2xl p-5 border border-white/10 bg-slate-900/60 space-y-4">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-sm flex items-center justify-center">4</span>
-            <h2 class="text-base font-bold text-white">Pilih Metode Pembayaran</h2>
+          <div id="server-input-wrapper">
+            <label class="block text-xs text-slate-400 mb-1.5">Server / Zone ID</label>
+            <input id="target-server" type="text" placeholder="Contoh: Asia / 2021"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="selectPayment('QRIS')" id="pay-QRIS"
-              class="pay-btn p-3.5 rounded-xl border border-cyan-400 bg-cyan-500/10 text-left transition">
-              <div class="font-bold text-sm text-white">QRIS Otomatis</div>
-              <div class="text-[11px] text-slate-400">Dana, OVO, GoPay, ShopeePay, M-Banking</div>
-            </button>
-            <button type="button" onclick="selectPayment('BCA_VA')" id="pay-BCA_VA"
-              class="pay-btn p-3.5 rounded-xl border border-white/10 bg-slate-950 text-left transition">
-              <div class="font-bold text-sm text-white">BCA Virtual Account</div>
-              <div class="text-[11px] text-slate-400">Verifikasi Otomatis</div>
-            </button>
-          </div>
-        </section>
-      </div>
-
-      <!-- KOLOM KANAN: RINGKASAN PESANAN -->
-      <div class="space-y-6">
-        <section class="sticky top-24 rounded-2xl p-5 border border-white/10 bg-slate-900/80 space-y-4">
-          <h3 class="font-bold text-base text-white border-b border-white/10 pb-3">Ringkasan Pesanan</h3>
-          <div class="space-y-2.5 text-xs">
-            <div class="flex justify-between"><span class="text-slate-400">Game</span><span id="sum-game" class="font-semibold text-white">-</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Nickname</span><span id="sum-nick" class="font-semibold text-cyan-400">-</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Item</span><span id="sum-item" class="font-semibold text-white">-</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Metode</span><span id="sum-method" class="font-semibold text-white">QRIS</span></div>
-            <div class="flex justify-between pt-2 border-t border-white/10 text-sm">
-              <span class="font-bold text-slate-300">Total Bayar</span>
-              <span id="sum-total" class="font-extrabold text-cyan-400">Rp 0</span>
-            </div>
-          </div>
-          <button id="buy-btn" onclick="createOrder()"
-            class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-sm hover:opacity-95 transition">
-            Beli Sekarang
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <p id="uid-status" class="text-xs text-slate-500">Pastikan User ID sudah benar sebelum membeli.</p>
+          <button type="button" onclick="verifyUid()" class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-cyan-300 transition shrink-0">
+            Cek ID
           </button>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: PILIH NOMINAL -->
+      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">3</span>
+          <h2 class="font-bold text-base text-white">Pilih Nominal Top-Up</h2>
+        </div>
+        <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <p class="col-span-full text-xs text-slate-400">Pilih game terlebih dahulu.</p>
+        </div>
+      </section>
+
+      <!-- STEP 4: METODE PEMBAYARAN -->
+      <section class="rounded-2xl p-5 bg-slate-900/60 border border-white/10 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">4</span>
+          <h2 class="font-bold text-base text-white">Pilih Pembayaran</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div onclick="selectPayment('QRIS', this)" class="pay-card cursor-pointer rounded-xl p-3.5 bg-slate-950/80 border border-cyan-400 bg-cyan-950/40 transition">
+            <div class="font-bold text-xs text-white">QRIS All Payment</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Instan • Bebas Biaya</div>
+          </div>
+          <div onclick="selectPayment('DANA', this)" class="pay-card cursor-pointer rounded-xl p-3.5 bg-slate-950/80 border border-white/10 hover:border-cyan-400/50 transition">
+            <div class="font-bold text-xs text-white">DANA</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">E-Wallet Otomatis</div>
+          </div>
+          <div onclick="selectPayment('GOPAY', this)" class="pay-card cursor-pointer rounded-xl p-3.5 bg-slate-950/80 border border-white/10 hover:border-cyan-400/50 transition">
+            <div class="font-bold text-xs text-white">GoPay</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">E-Wallet Otomatis</div>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- MODAL PEMBAYARAN / INVOICE AKTIF -->
-    <div id="invoice-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="max-w-md w-full rounded-2xl border border-white/15 bg-slate-900 p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-mono text-cyan-400" id="modal-invoice-no">INV-...</span>
-          <span id="modal-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400">PENDING</span>
+    <!-- KOLOM KANAN: RINGKASAN PESANAN -->
+    <div class="lg:col-span-1">
+      <div class="sticky top-24 rounded-2xl p-5 bg-slate-900/80 border border-white/10 space-y-4">
+        <h3 class="font-bold text-base text-white border-b border-white/10 pb-3">Ringkasan Pesanan</h3>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Game</span>
+            <span id="summary-game" class="font-semibold text-white">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Item</span>
+            <span id="summary-item" class="font-semibold text-white">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Pembayaran</span>
+            <span id="summary-payment" class="font-semibold text-cyan-400">QRIS</span>
+          </div>
         </div>
-        <h3 class="text-lg font-bold text-white">Menunggu Pembayaran</h3>
-        <p class="text-xs text-slate-400">Selesaikan pembayaran sebesar <strong id="modal-amount" class="text-white">Rp 0</strong> melalui kode berikut:</p>
-        <div class="p-3 rounded-xl bg-slate-950 border border-white/10 font-mono text-xs break-all text-cyan-300" id="modal-qr-code">-</div>
-        <div class="flex gap-2 pt-2">
-          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">Tutup</button>
+
+        <div class="pt-2">
+          <label class="block text-xs text-slate-400 mb-1.5">No. WhatsApp / Email (Opsional)</label>
+          <input id="buyer-contact" type="text" placeholder="0812xxxx untuk bukti transaksi"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white focus:border-cyan-400 focus:outline-none" />
         </div>
+
+        <div class="border-t border-white/10 pt-3 flex items-center justify-between">
+          <span class="text-xs text-slate-400">Total Bayar</span>
+          <span id="summary-total" class="text-lg font-extrabold text-cyan-400">Rp 0</span>
+        </div>
+
+        <button id="checkout-btn" onclick="submitOrder()"
+          class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-cyan-500/20">
+          Beli Sekarang
+        </button>
       </div>
     </div>
-
-    <!-- LACAK PESANAN -->
-    <section id="lacak-section" class="rounded-2xl p-5 border border-white/10 bg-slate-900/60 space-y-4">
-      <h2 class="text-base font-bold text-white">Lacak Status Pesanan (Database Live)</h2>
-      <div class="flex gap-2">
-        <input id="track-input" type="text" placeholder="Masukkan Nomor Invoice (Contoh: INV-...)"
-          class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
-        <button onclick="trackOrder()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs hover:bg-cyan-400">Cari</button>
-      </div>
-      <div id="track-result" class="hidden p-4 rounded-xl bg-slate-950 border border-white/10 text-xs space-y-1"></div>
-    </section>
-
   </main>
+
+  <!-- MODAL INVOICE PEMBAYARAN -->
+  <div id="invoice-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-2xl p-6 bg-slate-900 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-bold text-base text-white">Detail Tagihan</h3>
+        <span id="inv-status" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400">PENDING</span>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">No. Invoice</span>
+          <span id="inv-number" class="font-mono font-bold text-cyan-400">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Target Akun</span>
+          <span id="inv-target" class="font-semibold text-white">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Total Pembayaran</span>
+          <span id="inv-amount" class="font-bold text-sm text-white">-</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl p-4 bg-slate-950 border border-white/10 text-center space-y-2">
+        <p class="text-xs text-slate-400">Scan QRIS atau selesaikan pembayaran sesuai nominal di atas.</p>
+        <div class="w-36 h-36 mx-auto rounded-xl bg-white p-2 flex items-center justify-center text-slate-950 font-mono text-[10px] font-bold">
+          [ QRIS AETHERTOPUP ]
+        </div>
+      </div>
+
+      <button onclick="closeInvoiceModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">
+        Tutup Jendela
+      </button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
