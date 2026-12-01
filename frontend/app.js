@@ -1,5 +1,5 @@
-const API_BASE_URL = 'http://localhost:5000/api';
-const socket = typeof io !== 'undefined' ? io('http://localhost:5000') : null;
+const API_BASE_URL = 'https://URL-VERCEL-KAMU.vercel.app/api';
+const socket = typeof io !== 'undefined' ? io('https://URL-VERCEL-KAMU.vercel.app') : null;
 
 let gamesCatalog = [];
 let selectedGame = null;
