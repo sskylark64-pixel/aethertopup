@@ -92,4 +92,8 @@ app.patch('/api/admin/products/:id', checkAdmin, async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => console.log(`Backend berjalan di port ${PORT}`));
+if (process.env.NODE_ENV !== 'production') {
+  server.listen(PORT, () => console.log(`Backend berjalan di port ${PORT}`));
+}
+module.exports = app;
+module.exports = app;
